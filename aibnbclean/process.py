@@ -12,14 +12,11 @@ def process():
 
     config_dir = os.environ["AIBNBCLEAN_CONFIG_DIR"]
 
-    if not config_dir:
-        raise ValueError("AIBNBCLEAN_CONFIG_DIR environment variable is not set")
-
     secrets = get_json_file_data(filepath=f"{config_dir}/secrets.json")
 
     listings = get_json_file_data(filepath=f"{config_dir}/listings.json")
 
-    browser_headless = os.environ["AIBNBCLEAN_HEADLESS"] in ["1"]
+    browser_headless = os.environ["AIBNBCLEAN_HEADLESS"] == "1"
 
     browser_user_data_dir = f"{config_dir}/browser_profile"
 
