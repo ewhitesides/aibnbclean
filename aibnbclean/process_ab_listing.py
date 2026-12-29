@@ -57,30 +57,21 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
             gcal_entries[i],
             listing["name"],
             listing["type"],
-            listing["default_cleaning_fee"],
-            listing["laundry"],
         )
         print(f"processing id {cr.id}")
 
         cr.set_message_url(page)
         cr.set_message_text(page)
-        cr.set_guest_name_qty(page)
-        cr.set_cleaning_fee(page)
+        cr.set_who_is_coming_text(page)
+        cr.set_cleaning_fee(page, listing["default_cleaning_fee"])
 
         cr.update_with_google_ai(
             secrets["gemini_api_key"],
             listing["guests"],
             listing["beds"],
-            listing["pnp_beds"],
         )
 
         new_crs.append(cr)
-
-    for i in range(len(new_crs) - 1):
-        next_cr = new_crs[i + 1]
-        new_crs[i].update_with_next_cr(next_cr)
-
-    _ = new_crs.pop()
 
     # delete prev_crs from ss
     prev_crs_indexes = []
@@ -128,7 +119,8 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
     )
 
     # send sms reminders/todoist tasks for each cr with cleaning date tomorrow
-    for cr in new_crs:
+    # skip the last cr since it is used for next cr info
+    for i, cr in enumerate(new_crs[:-1]):
         if cr.cleaning_is_tomorrow():
             cr.send_cleaning_reminder_sms(
                 tw_client=tw_client,

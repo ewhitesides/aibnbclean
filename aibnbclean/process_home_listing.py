@@ -46,8 +46,6 @@ def process_home_listing(listing: Dict, secrets: Dict):
             gcal_entries[i],
             listing["name"],
             listing["type"],
-            listing["default_cleaning_fee"],
-            listing["laundry"],
         )
 
         new_crs.append(cr)
