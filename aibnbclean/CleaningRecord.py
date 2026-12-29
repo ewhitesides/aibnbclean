@@ -250,7 +250,9 @@ class CleaningRecord:
         except Exception as e:
             print(f"set_message_text on id {self.id}: {e}")
 
-    def update_with_google_ai(self, api_key: str, guests: Dict, beds: Dict):
+    def set_guests_qty_couch_bed_requested(
+        self, api_key: str, guests: Dict, beds: Dict
+    ):
         """
         example code
         https://ai.google.dev/gemini-api/docs/structured-output?lang=python

@@ -65,7 +65,7 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
         cr.set_who_is_coming_text(page)
         cr.set_cleaning_fee(page, listing["default_cleaning_fee"])
 
-        cr.update_with_google_ai(
+        cr.set_guests_qty_couch_bed_requested(
             secrets["gemini_api_key"],
             listing["guests"],
             listing["beds"],
