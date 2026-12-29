@@ -12,6 +12,17 @@ from playwright.sync_api import Page
 from playwright.sync_api import TimeoutError as PWTimeoutError
 from twilio.rest import Client
 
+SPREADSHEET_COLUMNS = (
+    "id",
+    "listing_name",
+    "listing_type",
+    "cleaning_fee",
+    "cleaning_date",
+    "next_check_in_date",
+    "next_check_in_guests_qty",
+    "next_check_in_couch_bed_requested",
+)
+
 
 class GoogleAiResponseError(Exception):
     pass
@@ -29,7 +40,6 @@ class CleaningRecord:
         listing_name: str,
         listing_type: str,
         cleaning_fee: int | None,
-        laundry: bool | None,
         check_in_date: datetime | None,
         check_out_date: datetime,
         guests_qty: int | None,
@@ -44,7 +54,6 @@ class CleaningRecord:
         self.listing_name = listing_name
         self.listing_type = listing_type
         self.cleaning_fee = cleaning_fee
-        self.laundry = laundry
         self.check_in_date = check_in_date
         self.check_out_date = check_out_date
         self.guests_qty = guests_qty
@@ -71,7 +80,6 @@ class CleaningRecord:
             listing_name=row[header_dict["listing_name"]],
             listing_type=row[header_dict["listing_type"]],
             cleaning_fee=None,
-            laundry=None,
             check_in_date=None,
             check_out_date=cleaning_date,
             guests_qty=None,
@@ -87,14 +95,15 @@ class CleaningRecord:
             "listing_name": self.listing_name,
             "listing_type": self.listing_type,
             "cleaning_fee": self.cleaning_fee,
-            "laundry": self.laundry,
             "cleaning_date": self.check_out_date,
+            "next_check_in_date": nextcr.check_in_date if nextcr is not None else None,
+            "next_check_in_guests_qty": nextcr.guests_qty
+            if nextcr is not None
+            else None,
+            "next_check_in_couch_bed_requested": nextcr.couch_bed_requested
+            if nextcr is not None
+            else None,
         }
-
-        if nextcr is not None:
-            values["next_check_in_date"] = nextcr.check_in_date
-            values["next_check_in_guests_qty"] = nextcr.guests_qty
-            values["next_check_in_couch_bed_requested"] = nextcr.couch_bed_requested
 
         output = []
         for header in sorted(header_dict, key=header_dict.get):
@@ -137,7 +146,6 @@ class CleaningRecord:
             listing_name=listing_name,
             listing_type=listing_type,
             cleaning_fee=None,
-            laundry=None,
             check_in_date=check_in_date,
             check_out_date=check_out_date,
             guests_qty=None,
@@ -177,7 +185,6 @@ class CleaningRecord:
             listing_name=listing_name,
             listing_type=listing_type,
             cleaning_fee=None,
-            laundry=None,
             check_in_date=check_in_date,
             check_out_date=check_out_date,
             guests_qty=None,
@@ -423,8 +430,7 @@ Cleaning Schedule: {spreadsheet_bitly_url}
             text_body = f"""
 Notification for {self.listing_name}
 Cleaning Date: {cleaning_date}
-Cleaning Schedule (New Version): {spreadsheet_bitly_url}
-Cleaning Schedule (Old Version): https://bit.ly/4428USu
+Cleaning Schedule: {spreadsheet_bitly_url}
 """
 
             tw_client.messages.create(

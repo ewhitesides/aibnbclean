@@ -98,6 +98,7 @@ def process_home_listing(listing: dict, secrets: dict):
     for cr in new_crs:
         if cr.cleaning_is_tomorrow():
             cr.send_cleaning_reminder_sms(
+                nextcr=None,
                 tw_client=tw_client,
                 tw_from_number=secrets["twilio"]["from_number"],
                 tw_to_number=secrets["twilio"]["to_number"],

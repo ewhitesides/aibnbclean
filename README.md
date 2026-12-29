@@ -33,7 +33,7 @@ uv sync
 Use these exact column headers in the first row:
 
 ```text
-id listing_name listing_type cleaning_fee laundry cleaning_date next_check_in_date next_check_in_guests_qty next_check_in_couch_bed_requested
+id listing_name listing_type cleaning_fee cleaning_date next_check_in_date next_check_in_guests_qty next_check_in_couch_bed_requested
 ```
 
 ### .env file
@@ -55,7 +55,6 @@ create listings.json in the config directory specified in the .env file
     {
         "name": "My cool Airbnb",
         "type": "airbnb",
-        "laundry": "yes",
         "url": "https://www.airbnb.com/calendar/ical/xxxxxxxx.ics?s=yyyyyyy",
         "spreadsheet_id": "google_spreadsheet_id",
         "spreadsheet_sheet_name": "Sheet1",
@@ -156,6 +155,7 @@ AIBNBCLEAN_CONFIG_DIR="/home/airbnb/aibnbclean"
 AIBNBCLEAN_HEADLESS="1"
 AIBNBCLEAN_GEMINI_MODEL="gemini-flash-latest"
 
+# Add flock -n so two runs can never overlap
 30 13 * * * date > /tmp/aibnbclean.log
-30 13 * * * $HOME/.local/bin/aibnbclean_process >> /tmp/aibnbclean.log 2>&1
+30 13 * * * /usr/bin/flock -n /tmp/aibnbclean.lock aibnbclean_process >> /tmp/aibnbclean.log 2>&1
 ```
