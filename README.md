@@ -28,6 +28,14 @@ cd <code repo folder>
 uv sync
 ```
 
+### Google spreadsheet
+
+Use these exact column headers in the first row:
+
+```text
+id listing_name listing_type cleaning_fee laundry cleaning_date next_check_in_date next_check_in_guests_qty next_check_in_couch_bed_requested
+```
+
 ### .env file
 
 create an .env file at the base of the code repo folder with the following content:
