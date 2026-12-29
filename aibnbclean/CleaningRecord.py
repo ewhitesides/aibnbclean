@@ -9,19 +9,6 @@ from typing import Optional, Dict, List
 from google import genai
 from twilio.rest import Client
 from playwright.sync_api import Page
-from GoogleAiResponse import GoogleAiResponse
-
-SPREADSHEET_COLUMNS = (
-    "id",
-    "listing_name",
-    "listing_type",
-    "cleaning_fee",
-    "laundry",
-    "cleaning_date",
-    "next_check_in_date",
-    "next_check_in_guests_qty",
-    "next_check_in_couch_bed_requested",
-)
 
 
 class CleaningRecord:

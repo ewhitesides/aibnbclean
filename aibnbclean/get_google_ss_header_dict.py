@@ -1,6 +1,17 @@
 from googleapiclient.discovery import build
 from google.oauth2 import service_account
-from CleaningRecord import SPREADSHEET_COLUMNS
+
+SPREADSHEET_COLUMNS = (
+    "id",
+    "listing_name",
+    "listing_type",
+    "cleaning_fee",
+    "laundry",
+    "cleaning_date",
+    "next_check_in_date",
+    "next_check_in_guests_qty",
+    "next_check_in_couch_bed_requested",
+)
 
 
 def get_google_ss_header_dict(
