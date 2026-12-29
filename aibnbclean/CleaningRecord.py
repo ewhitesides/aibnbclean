@@ -214,8 +214,11 @@ class CleaningRecord:
 
         self.who_is_coming_text = normalize("NFKD", content)
 
-    def set_cleaning_fee(self, page: Page, default_cleaning_fee: int):
+    def set_cleaning_fee(self, page: Page | None, default_cleaning_fee: int):
         try:
+            if page is None:
+                return
+
             if self.reservation_url is None:
                 raise ValueError("reservation_url is required")
 
