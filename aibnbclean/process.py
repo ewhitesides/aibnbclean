@@ -26,13 +26,7 @@ def process():
             with AirbnbBrowser(
                 headless=browser_headless, user_data_dir=browser_user_data_dir
             ) as browser:
-                try:
-                    process_ab_listing(listing, secrets, browser)
-                except Exception as e:
-                    print(f"error processing listing {listing['name']}: {e}")
+                process_ab_listing(listing, secrets, browser)
 
         if listing["type"] == "home":
-            try:
-                process_home_listing(listing, secrets)
-            except Exception as e:
-                print(f"error processing listing {listing['name']}: {e}")
+            process_home_listing(listing, secrets)
