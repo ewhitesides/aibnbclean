@@ -9,6 +9,7 @@ from typing import Optional, Dict, List
 from google import genai
 from twilio.rest import Client
 from playwright.sync_api import Page
+from GoogleAiResponse import GoogleAiResponse
 
 
 class CleaningRecord:
@@ -72,7 +73,7 @@ class CleaningRecord:
             couch_bed_requested=None,
         )
 
-    def to_ssrow(self, nextcr: CleaningRecord, header_dict) -> List[object]:
+    def to_ssrow(self, nextcr: Optional[CleaningRecord], header_dict) -> List[object]:
         """
         Convert a CleaningRecord to spreadsheet cell values in header order.
         """
@@ -83,10 +84,12 @@ class CleaningRecord:
             "cleaning_fee": self.cleaning_fee,
             "laundry": self.laundry,
             "cleaning_date": self.check_out_date,
-            "next_check_in_date": nextcr.check_in_date,
-            "next_check_in_guests_qty": nextcr.guests_qty,
-            "next_check_in_couch_bed_requested": nextcr.couch_bed_requested,
         }
+
+        if nextcr is not None:
+            values["next_check_in_date"] = nextcr.check_in_date
+            values["next_check_in_guests_qty"] = nextcr.guests_qty
+            values["next_check_in_couch_bed_requested"] = nextcr.couch_bed_requested
 
         output = []
         for header in sorted(header_dict, key=header_dict.get):
@@ -382,7 +385,10 @@ Cleaning Schedule: {spreadsheet_bitly_url}
 
         cleaning_date = self.check_out_date.strftime("%m/%d/%Y")
 
-        if self.listing_type == "airbnb" and nextcr is not None:
+        if self.listing_type == "airbnb":
+            if nextcr is None:
+                raise ValueError("nextcr is required for airbnb listings")
+
             # next_check_in_date
             if nextcr.check_in_date is not None:
                 next_check_in_date = nextcr.check_in_date.strftime("%m/%d/%Y")

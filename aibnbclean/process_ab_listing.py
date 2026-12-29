@@ -89,8 +89,8 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
 
     # add new_crs to ss
     ssrows = []
-    for cr in new_crs:
-        ssrow = cr.to_ssrow(google_ss_header_dict)
+    for i, cr in enumerate(new_crs[:-1]):
+        ssrow = cr.to_ssrow(nextcr=new_crs[i + 1], header_dict=google_ss_header_dict)
         ssrows.append(ssrow)
 
     if len(ssrows) > 0:
@@ -123,6 +123,7 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
     for i, cr in enumerate(new_crs[:-1]):
         if cr.cleaning_is_tomorrow():
             cr.send_cleaning_reminder_sms(
+                nextcr=new_crs[i + 1],
                 tw_client=tw_client,
                 tw_from_number=secrets["twilio"]["from_number"],
                 tw_to_number=secrets["twilio"]["to_number"],
@@ -130,9 +131,6 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
             )
             cr.new_pay_reminder_task(td_api=td_api, td_project_id=td_pid)
             cr.new_check_airbnb_task(td_api=td_api, td_project_id=td_pid)
-
-        if cr.check_in_is_today():
-            cr.new_airbnb_parking_pass_task(td_api=td_api, td_project_id=td_pid)
 
     # alert on records added
     prev_crs_ids = [prev_cr.id for prev_cr in prev_crs]

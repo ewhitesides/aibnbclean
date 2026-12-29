@@ -67,7 +67,7 @@ def process_home_listing(listing: Dict, secrets: Dict):
     # add new_crs to ss
     ssrows = []
     for cr in new_crs:
-        ssrow = cr.to_ssrow(google_ss_header_dict)
+        ssrow = cr.to_ssrow(header_dict=google_ss_header_dict)
         ssrows.append(ssrow)
 
     if len(ssrows) > 0:
