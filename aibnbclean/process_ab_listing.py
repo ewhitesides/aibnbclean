@@ -1,16 +1,19 @@
-import os
+from add_google_ss_rows import add_google_ss_rows
 from AirbnbBrowser import AirbnbBrowser
 from CleaningRecord import CleaningRecord
+from get_gcal_entries import get_gcal_entries
+from get_google_ss_cleaning_records import get_google_ss_cleaning_records
 from get_google_ss_credentials import get_google_ss_credentials
 from get_google_ss_header_dict import get_google_ss_header_dict
-from get_google_ss_cleaning_records import get_google_ss_cleaning_records
-from get_gcal_entries import get_gcal_entries
-from rm_google_ss_rows import rm_google_ss_rows
-from add_google_ss_rows import add_google_ss_rows
-from sort_google_ss_by_column import sort_google_ss_by_column
-from get_twilio_client import get_twilio_client
 from get_todoist_api import get_todoist_api
 from get_todoist_project_id import get_todoist_project_id
+from get_twilio_client import get_twilio_client
+from rm_google_ss_rows import rm_google_ss_rows
+from sort_google_ss_by_column import sort_google_ss_by_column
+
+
+class AibnbLoginException(Exception):
+    pass
 
 
 def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> None:
@@ -21,7 +24,7 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
     # login to airbnb
     logged_in = browser.is_logged_in()
     if not logged_in:
-        raise Exception("not logged in to Airbnb, run login function first")
+        raise AibnbLoginException("Not logged in to Airbnb, please login first.")
 
     page = browser.get_new_page()
 
@@ -57,30 +60,21 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
             gcal_entries[i],
             listing["name"],
             listing["type"],
-            listing["default_cleaning_fee"],
-            listing["laundry"],
         )
         print(f"processing id {cr.id}")
 
         cr.set_message_url(page)
         cr.set_message_text(page)
-        cr.set_guest_name_qty(page)
-        cr.set_cleaning_fee(page)
+        cr.set_who_is_coming_text(page)
+        cr.set_cleaning_fee(page, listing["default_cleaning_fee"])
 
-        cr.update_with_google_ai(
+        cr.set_guests_qty_couch_bed_requested(
             secrets["gemini_api_key"],
             listing["guests"],
             listing["beds"],
-            listing["pnp_beds"],
         )
 
         new_crs.append(cr)
-
-    for i in range(len(new_crs) - 1):
-        next_cr = new_crs[i + 1]
-        new_crs[i].update_with_next_cr(next_cr)
-
-    _ = new_crs.pop()
 
     # delete prev_crs from ss
     prev_crs_indexes = []
@@ -98,8 +92,8 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
 
     # add new_crs to ss
     ssrows = []
-    for cr in new_crs:
-        ssrow = cr.to_ssrow(google_ss_header_dict)
+    for i, cr in enumerate(new_crs[:-1]):
+        ssrow = cr.to_ssrow(nextcr=new_crs[i + 1], header_dict=google_ss_header_dict)
         ssrows.append(ssrow)
 
     if len(ssrows) > 0:
@@ -128,9 +122,11 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
     )
 
     # send sms reminders/todoist tasks for each cr with cleaning date tomorrow
-    for cr in new_crs:
+    # skip the last cr since it is used for next cr info
+    for i, cr in enumerate(new_crs[:-1]):
         if cr.cleaning_is_tomorrow():
             cr.send_cleaning_reminder_sms(
+                nextcr=new_crs[i + 1],
                 tw_client=tw_client,
                 tw_from_number=secrets["twilio"]["from_number"],
                 tw_to_number=secrets["twilio"]["to_number"],
@@ -138,9 +134,6 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
             )
             cr.new_pay_reminder_task(td_api=td_api, td_project_id=td_pid)
             cr.new_check_airbnb_task(td_api=td_api, td_project_id=td_pid)
-
-        if cr.check_in_is_today():
-            cr.new_airbnb_parking_pass_task(td_api=td_api, td_project_id=td_pid)
 
     # alert on records added
     prev_crs_ids = [prev_cr.id for prev_cr in prev_crs]

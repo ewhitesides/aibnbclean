@@ -1,5 +1,6 @@
-import os
-from playwright.sync_api import sync_playwright, Page
+# ruff: noqa: N999
+
+from playwright.sync_api import Page, sync_playwright
 
 
 class AirbnbBrowser:

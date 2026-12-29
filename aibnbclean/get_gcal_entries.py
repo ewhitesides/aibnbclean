@@ -1,17 +1,17 @@
 from datetime import datetime, timedelta
-from typing import List
+
 import requests
 from icalendar import Calendar, Event
 from recurring_ical_events import of
 
 
-def get_gcal_entries(url: str, type: str, qty: int) -> List[Event]:
+def get_gcal_entries(url: str, type: str, qty: int) -> list[Event]:
     if type == "airbnb":
         summary_title = "Reserved"
     elif type == "home":
         summary_title = "cleaning"
     else:
-        raise Exception("invalid type specified, expecting 'airbnb' or 'home'")
+        raise ValueError("invalid type specified, expecting 'airbnb' or 'home'")
 
     response = requests.get(url)
     response.raise_for_status()

@@ -1,7 +1,6 @@
-from typing import List
+from add_google_ss_rows import add_google_ss_rows
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
-from add_google_ss_rows import add_google_ss_rows
 
 
 def rm_google_ss_rows(
@@ -9,7 +8,7 @@ def rm_google_ss_rows(
     ss_id: str,
     ss_sheet_name: str,
     ss_sheet_id: int,
-    indexes: List[int],
+    indexes: list[int],
 ):
 
     service = build("sheets", "v4", credentials=credentials)

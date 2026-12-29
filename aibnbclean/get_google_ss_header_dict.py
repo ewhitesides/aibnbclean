@@ -1,5 +1,6 @@
-from googleapiclient.discovery import build
+from CleaningRecord import SPREADSHEET_COLUMNS
 from google.oauth2 import service_account
+from googleapiclient.discovery import build
 
 
 def get_google_ss_header_dict(
@@ -13,9 +14,15 @@ def get_google_ss_header_dict(
 
     values = result.get("values", [])
 
-    header_dict = {}
+    headers = values[0] if values else []
+    missing_headers = set(SPREADSHEET_COLUMNS) - set(headers)
+    unexpected_headers = set(headers) - set(SPREADSHEET_COLUMNS)
+    if missing_headers or unexpected_headers or len(headers) != len(set(headers)):
+        raise ValueError(
+            "Spreadsheet headers must contain exactly "
+            f"{', '.join(SPREADSHEET_COLUMNS)}; "
+            f"missing={sorted(missing_headers)}, "
+            f"unexpected={sorted(unexpected_headers)}"
+        )
 
-    for i, v in enumerate(values[0]):
-        header_dict[v] = i
-
-    return header_dict
+    return {header: i for i, header in enumerate(headers)}
