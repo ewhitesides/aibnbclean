@@ -47,6 +47,11 @@ def process_home_listing(listing: dict, secrets: dict):
             listing["type"],
         )
 
+        cr.set_cleaning_fee(
+            page=None,
+            default_cleaning_fee=listing["default_cleaning_fee"],
+        )
+
         new_crs.append(cr)
 
     # delete prev_crs from ss
