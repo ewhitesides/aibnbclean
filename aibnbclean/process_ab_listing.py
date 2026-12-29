@@ -1,16 +1,19 @@
-import os
+from add_google_ss_rows import add_google_ss_rows
 from AirbnbBrowser import AirbnbBrowser
 from CleaningRecord import CleaningRecord
+from get_gcal_entries import get_gcal_entries
+from get_google_ss_cleaning_records import get_google_ss_cleaning_records
 from get_google_ss_credentials import get_google_ss_credentials
 from get_google_ss_header_dict import get_google_ss_header_dict
-from get_google_ss_cleaning_records import get_google_ss_cleaning_records
-from get_gcal_entries import get_gcal_entries
-from rm_google_ss_rows import rm_google_ss_rows
-from add_google_ss_rows import add_google_ss_rows
-from sort_google_ss_by_column import sort_google_ss_by_column
-from get_twilio_client import get_twilio_client
 from get_todoist_api import get_todoist_api
 from get_todoist_project_id import get_todoist_project_id
+from get_twilio_client import get_twilio_client
+from rm_google_ss_rows import rm_google_ss_rows
+from sort_google_ss_by_column import sort_google_ss_by_column
+
+
+class AibnbLoginException(Exception):
+    pass
 
 
 def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> None:
@@ -21,7 +24,7 @@ def process_ab_listing(listing: dict, secrets: dict, browser: AirbnbBrowser) -> 
     # login to airbnb
     logged_in = browser.is_logged_in()
     if not logged_in:
-        raise Exception("not logged in to Airbnb, run login function first")
+        raise AibnbLoginException("Not logged in to Airbnb, please login first.")
 
     page = browser.get_new_page()
 

@@ -1,6 +1,7 @@
 import os
-from dotenv import load_dotenv
+
 from AirbnbBrowser import AirbnbBrowser
+from dotenv import load_dotenv
 
 
 def login() -> None:
@@ -18,7 +19,6 @@ def login() -> None:
     with AirbnbBrowser(
         headless=browser_headless, user_data_dir=browser_user_data_dir
     ) as browser:
-
         logged_in = browser.is_logged_in()
 
         if logged_in:

@@ -1,11 +1,11 @@
-import os
 import json
+import os
 from typing import Any
 
 
 def get_json_file_data(filepath: str) -> Any:
     if not (filepath):
-        raise ValueError(f"filepath parameter is required")
+        raise ValueError("filepath parameter is required")
 
     if not os.path.isfile(filepath):
         raise FileNotFoundError(f"{filepath} does not exist")

@@ -1,34 +1,39 @@
+# ruff: noqa: N999
+
+import hashlib
 import os
 import re
-import hashlib
-import re
+from datetime import date, datetime, timedelta
 from unicodedata import normalize
-from io import StringIO
-from datetime import datetime, date, timedelta
-from typing import Optional, Dict, List
+
 from google import genai
-from twilio.rest import Client
-from playwright.sync_api import Page
 from GoogleAiResponse import GoogleAiResponse
+from playwright.sync_api import Page
+from playwright.sync_api import TimeoutError as PWTimeoutError
+from twilio.rest import Client
+
+
+class GoogleAiResponseError(Exception):
+    pass
 
 
 class CleaningRecord:
     def __init__(
         self,
         id: str,
-        spreadsheet_index: Optional[int],
-        reservation_url: Optional[str],
-        message_url: Optional[str],
-        message_text: Optional[str],
-        who_is_coming_text: Optional[str],
+        spreadsheet_index: int | None,
+        reservation_url: str | None,
+        message_url: str | None,
+        message_text: str | None,
+        who_is_coming_text: str | None,
         listing_name: str,
         listing_type: str,
-        cleaning_fee: Optional[int],
-        laundry: Optional[bool],
-        check_in_date: Optional[datetime],
+        cleaning_fee: int | None,
+        laundry: bool | None,
+        check_in_date: datetime | None,
         check_out_date: datetime,
-        guests_qty: Optional[int],
-        couch_bed_requested: Optional[bool],
+        guests_qty: int | None,
+        couch_bed_requested: bool | None,
     ):
         self.id = id
         self.spreadsheet_index = spreadsheet_index
@@ -73,7 +78,7 @@ class CleaningRecord:
             couch_bed_requested=None,
         )
 
-    def to_ssrow(self, nextcr: Optional[CleaningRecord], header_dict) -> List[object]:
+    def to_ssrow(self, nextcr: "CleaningRecord | None", header_dict) -> list[object]:
         """
         Convert a CleaningRecord to spreadsheet cell values in header order.
         """
@@ -224,7 +229,7 @@ class CleaningRecord:
             cleaning_fee_str = content_lines[1].replace("$", "")
             self.cleaning_fee = int(float(cleaning_fee_str))
 
-        except Exception as e:
+        except PWTimeoutError as e:
             print(f"set_cleaning_fee on {self.id}: {e}")
 
         finally:
@@ -250,11 +255,11 @@ class CleaningRecord:
 
             self.message_text = normalize("NFKD", inner_text)
 
-        except Exception as e:
+        except PWTimeoutError as e:
             print(f"set_message_text on id {self.id}: {e}")
 
     def set_guests_qty_couch_bed_requested(
-        self, api_key: str, guests: Dict, beds: Dict
+        self, api_key: str, guests: dict, beds: dict
     ):
         """
         example code
@@ -269,8 +274,8 @@ class CleaningRecord:
                 guests_qty
                     return an int to indicate the number of guests
 
-                    minimum/default is {guests['min']} and
-                    maximum is {guests['max']}
+                    minimum/default is {guests["min"]} and
+                    maximum is {guests["max"]}
 
                 couch_bed_requested
                     return a boolean to indicate if the guest would like the
@@ -291,25 +296,24 @@ class CleaningRecord:
             )
 
             if type(response.parsed) is not GoogleAiResponse:
-                raise Exception("did not return GoogleAiResponse schema")
+                raise GoogleAiResponseError("did not return GoogleAiResponse schema")
 
             google_ai_response: GoogleAiResponse = response.parsed
 
             self.guests_qty = google_ai_response.guests_qty
             self.couch_bed_requested = google_ai_response.couch_bed_requested
 
-        except Exception as e:
-            raise Exception(f"update_with_google_ai on id {self.id}: {e}")
+        except GoogleAiResponseError as e:
+            raise GoogleAiResponseError(
+                f"set_guests_qty_couch_bed_requested on id {self.id}: {e}"
+            )
 
     def check_in_is_today(self) -> bool:
         # check_in_date should be datetime.datetime
         # today_datetime should be datetime.datetime
         today_datetime = datetime.combine(datetime.now().date(), datetime.min.time())
 
-        if self.check_in_date is not None and self.check_in_date == today_datetime:
-            return True
-
-        return False
+        return self.check_in_date is not None and self.check_in_date == today_datetime
 
     def cleaning_is_tomorrow(self) -> bool:
         # cleaning_date should be datetime.datetime
@@ -318,10 +322,7 @@ class CleaningRecord:
             (datetime.now() + timedelta(days=1)).date(), datetime.min.time()
         )
 
-        if self.check_out_date == tomorrow_datetime:
-            return True
-
-        return False
+        return self.check_out_date == tomorrow_datetime
 
     def cleaning_is_within(self, days: int) -> bool:
         if not self.check_out_date:
@@ -338,10 +339,7 @@ class CleaningRecord:
 
         within = today + timedelta(days=days)
 
-        if self.check_out_date >= today and self.check_out_date <= within:
-            return True
-
-        return False
+        return self.check_out_date >= today and self.check_out_date <= within
 
     def send_date_added_sms(
         self,
@@ -376,7 +374,7 @@ Cleaning Schedule: {spreadsheet_bitly_url}
 
     def send_cleaning_reminder_sms(
         self,
-        nextcr: Optional[CleaningRecord],
+        nextcr: "CleaningRecord | None",
         tw_client: Client,
         tw_from_number: str,
         tw_to_number: str,

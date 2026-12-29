@@ -1,17 +1,16 @@
-from googleapiclient.discovery import build
-from google.oauth2 import service_account
-from typing import Dict, List
 from CleaningRecord import CleaningRecord
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
 
 
 def get_google_ss_cleaning_records(
     credentials: service_account.Credentials,
     ss_id: str,
     ss_sheet_name: str,
-    ss_header_dict: Dict,
+    ss_header_dict: dict,
     listing_name: str,
     listing_type: str,
-) -> List[CleaningRecord]:
+) -> list[CleaningRecord]:
 
     service = build("sheets", "v4", credentials=credentials)
     sheet = service.spreadsheets()
@@ -37,7 +36,9 @@ def get_google_ss_cleaning_records(
             and row[ss_header_dict["listing_type"]] == listing_type
         ):
             cr = CleaningRecord.from_ssrow(
-                (i + 1), row, ss_header_dict  # rows are 1 indexed
+                (i + 1),
+                row,
+                ss_header_dict,  # rows are 1 indexed
             )
             crs.append(cr)
 
