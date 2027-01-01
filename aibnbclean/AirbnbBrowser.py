@@ -15,6 +15,7 @@ class AirbnbBrowser:
         self.context = None
 
     def _launch_context(self):
+        assert self.playwright is not None
         return self.playwright.chromium.launch_persistent_context(
             user_data_dir=self.user_data_dir,
             headless=self.headless,
