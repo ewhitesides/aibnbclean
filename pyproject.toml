@@ -1,6 +1,6 @@
 [project]
 name = "aibnbclean"
-version = "3.1.0.0"
+version = "3.2.0"
 description = "airbnb cleaning notification automation tool"
 readme = "README.md"
 requires-python = ">=3.11"
