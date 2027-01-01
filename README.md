@@ -131,11 +131,7 @@ cd ~/aibnbclean
 # create .env and json files similar to above and place in config directory
 
 # install
-uv tool uninstall aibnbclean
-uv tool install aibnbclean --refresh
-
-# install playwright browser binaries
-uv tool run --from playwright playwright install chromium
+uv tool install aibnbclean --upgrade
 
 # execute the login function once to create browser_profile with access to airbnb
 aibnbclean_login
