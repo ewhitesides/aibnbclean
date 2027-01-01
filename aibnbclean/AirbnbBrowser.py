@@ -1,5 +1,9 @@
 # ruff: noqa: N999
 
+import subprocess
+import sys
+
+from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Page, sync_playwright
 
 
@@ -10,9 +14,8 @@ class AirbnbBrowser:
         self.playwright = None
         self.context = None
 
-    def __enter__(self):
-        self.playwright = sync_playwright().start()
-        self.context = self.playwright.chromium.launch_persistent_context(
+    def _launch_context(self):
+        return self.playwright.chromium.launch_persistent_context(
             user_data_dir=self.user_data_dir,
             headless=self.headless,
             args=[
@@ -23,6 +26,25 @@ class AirbnbBrowser:
                 "--disable-notifications",
             ],
         )
+
+    def __enter__(self):
+        self.playwright = sync_playwright().start()
+        try:
+            try:
+                self.context = self._launch_context()
+            except PlaywrightError as e:
+                if "Executable doesn't exist" not in str(e):
+                    raise
+                print("Playwright Chromium binary missing; installing...")
+                subprocess.run(
+                    [sys.executable, "-m", "playwright", "install", "chromium"],
+                    check=True,
+                )
+                self.context = self._launch_context()
+        except Exception:
+            self.playwright.stop()
+            self.playwright = None
+            raise
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
